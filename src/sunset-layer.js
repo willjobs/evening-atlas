@@ -29,7 +29,7 @@ void main(){
   int instant=v_first+h;
   float boundary;
   #ifdef LINEAR_CURVES
-   boundary=texture(u_curves,vec2((float(instant*271)+f+0.5)/2439.0,(float(u_day)+0.5)/365.0)).r;
+   boundary=texture(u_curves,vec2((float(instant*271)+f+0.5)/2439.0,(float(u_day)+0.5)/float(textureSize(u_curves,0).y))).r;
   #else
    float a=texelFetch(u_curves,ivec2(instant*271+row,u_day),0).r;
    float b=texelFetch(u_curves,ivec2(instant*271+row+1,u_day),0).r;
@@ -105,6 +105,7 @@ export class SunsetLayer {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.data.indices, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     const { meta, curves, ranges, offsets } = this.data;
+    const dayCount = meta.dates.length;
     const texture = (
       internal,
       format,
@@ -135,7 +136,7 @@ export class SunsetLayer {
       return t;
     };
     const longitudes = new Float32Array(curves.length);
-    for (let c = 0; c < 365 * meta.instantCount; c++)
+    for (let c = 0; c < dayCount * meta.instantCount; c++)
       for (let k = 0; k < meta.latitudeCount; k++) {
         const i = c * meta.latitudeCount + k;
         longitudes[i] =
@@ -147,7 +148,7 @@ export class SunsetLayer {
         gl.RED,
         gl.FLOAT,
         meta.instantCount * meta.latitudeCount,
-        365,
+        dayCount,
         longitudes,
         linear ? gl.LINEAR : gl.NEAREST,
       ),
@@ -156,7 +157,7 @@ export class SunsetLayer {
         gl.RED_INTEGER,
         gl.UNSIGNED_BYTE,
         meta.zones.length,
-        365,
+        dayCount,
         offsets,
       ),
     ];

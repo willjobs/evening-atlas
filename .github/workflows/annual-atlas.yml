@@ -1,0 +1,84 @@
+name: Refresh annual sunset atlas
+
+on:
+  schedule:
+    - cron: "17 8 1 1 *"
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Atlas year (defaults to the current UTC year)"
+        type: string
+      create_pr:
+        description: "Open a PR from the default branch after validation"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: annual-atlas-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - name: Regenerate the atlas and update the site calendar
+        env:
+          ATLAS_YEAR: ${{ inputs.year }}
+        run: |
+          args=()
+          if [[ -n "$ATLAS_YEAR" ]]; then
+            args+=("$ATLAS_YEAR")
+          fi
+          npm run refresh:atlas -- "${args[@]}"
+      - run: npm test
+      - run: npm run build
+      - name: Open the annual refresh PR
+        if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || inputs.create_pr)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          year=$(node -p 'require("./public/atlas/manifest.json").year')
+          bundle=$(node -p 'require("./public/atlas/manifest.json").data')
+          git add -- index.html public/atlas/manifest.json "public/atlas/$bundle"
+          if git diff --cached --quiet; then
+            echo "The published atlas already covers $year."
+            exit 0
+          fi
+
+          branch="atlas-refresh/$year"
+          existing_pr=$(gh pr list --head "$branch" --base "$BASE_BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [[ -n "$existing_pr" ]]; then
+            echo "A refresh PR is already open at $existing_pr."
+            exit 0
+          fi
+
+          if [[ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            if ! git diff --cached --quiet FETCH_HEAD -- index.html public/atlas/manifest.json "public/atlas/$bundle"; then
+              echo "::error::The existing branch $branch contains a different refresh."
+              exit 1
+            fi
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Refresh Evening Atlas for $year"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+
+          gh pr create --base "$BASE_BRANCH" --head "$branch" \
+            --title "Refresh Evening Atlas for $year" \
+            --body "Regenerates the $year sunset bundle and updates the site calendar and daylight saving dates. The annual workflow passed the numerical tests and production build."

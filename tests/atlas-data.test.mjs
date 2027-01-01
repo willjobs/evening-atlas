@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { Temporal } from "@js-temporal/polyfill";
 import { decodeAtlas, zoneAt, bucketAt } from "../src/atlas-data.js";
 import { localSunset } from "../src/sunset.js";
+import { daysInYear, usDaylightSavingDates } from "../src/calendar.js";
 const manifest = JSON.parse(readFileSync("public/atlas/manifest.json")),
   raw = gunzipSync(readFileSync("public/atlas/" + manifest.data));
 const buffer = raw.buffer.slice(
@@ -13,11 +14,26 @@ const buffer = raw.buffer.slice(
   ),
   data = decodeAtlas(buffer);
 test("the compact atlas contains all dates and valid static triangles", () => {
-  assert.equal(manifest.year, 2027);
-  assert.equal(data.meta.year, manifest.year);
-  assert.equal(data.meta.dates[0], "2027-01-01");
-  assert.equal(data.meta.dates.at(-1), "2027-12-31");
-  assert.equal(data.meta.dates.length, 365);
+  const { year } = manifest;
+  assert.equal(data.meta.year, year);
+  assert.equal(data.meta.dates.length, daysInYear(year));
+  let date = Temporal.PlainDate.from({ year, month: 1, day: 1 });
+  for (const key of data.meta.dates) {
+    assert.equal(key, date.toString());
+    date = date.add({ days: 1 });
+  }
+  const page = readFileSync("index.html", "utf8");
+  assert.ok(page.includes(`min="${year}-01-01"`));
+  assert.ok(page.includes(`max="${year}-12-31"`));
+  assert.ok(page.includes(`max="${daysInYear(year) - 1}"`));
+  const { start, end } = usDaylightSavingDates(year);
+  assert.ok(
+    page
+      .replaceAll(/\s+/g, " ")
+      .includes(
+        `Daylight saving time starts on March ${Number(start.slice(-2))} and ends on November ${Number(end.slice(-2))} in ${year}.`,
+      ),
+  );
   assert.ok(manifest.compressedBytes < 1_600_000);
   assert.ok(data.meta.maxQuantizationError < 0.0002);
   for (let i = 0; i < data.vertices.length; i += 3) {

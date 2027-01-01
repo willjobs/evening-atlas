@@ -12,7 +12,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test",
     "prepare:data": "bash scripts/prepare.sh",
-    "generate:atlas": ".venv/bin/python scripts/atlas-zones.py && node scripts/build-atlas.mjs"
+    "generate:atlas": ".venv/bin/python scripts/atlas-zones.py && node scripts/build-atlas.mjs",
+    "refresh:atlas": "node scripts/refresh-atlas.mjs"
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",

@@ -4,7 +4,15 @@ import { createHash } from "node:crypto";
 import earcut, { flatten, deviation } from "earcut";
 import * as A from "astronomy-engine";
 import { Temporal } from "@js-temporal/polyfill";
-const year = 2027;
+import { daysInYear } from "../src/calendar.js";
+
+const year = Number(
+  process.argv[2] ??
+    JSON.parse(readFileSync("public/atlas/manifest.json")).year,
+);
+if (!Number.isInteger(year) || year < 1000 || year > 9999)
+  throw Error("The atlas year must be a four-digit year.");
+const dayCount = daysInYear(year);
 const regions = JSON.parse(readFileSync(".cache/atlas-zones.geojson")).features;
 const vertices = [],
   indices = [],
@@ -48,11 +56,11 @@ for (const [zoneIndex, feature] of regions.entries()) {
 const dates = [],
   latitudeCount = 271,
   instantCount = 9,
-  curves = new Float32Array(365 * instantCount * latitudeCount),
-  offsets = new Uint8Array(365 * zones.length);
+  curves = new Float32Array(dayCount * instantCount * latitudeCount),
+  offsets = new Uint8Array(dayCount * zones.length);
 let day = Temporal.PlainDate.from(`${year}-01-01`);
 const rad = Math.PI / 180;
-for (let d = 0; d < 365; d++, day = day.add({ days: 1 })) {
+for (let d = 0; d < dayCount; d++, day = day.add({ days: 1 })) {
   const date = day.toString();
   dates.push(date);
   for (let j = 0; j < instantCount; j++) {
@@ -93,9 +101,9 @@ for (let d = 0; d < 365; d++, day = day.add({ days: 1 })) {
   }
 }
 const packed = new Uint16Array(curves.length),
-  ranges = new Float32Array(365 * instantCount * 2);
+  ranges = new Float32Array(dayCount * instantCount * 2);
 let maxQuantizationError = 0;
-for (let c = 0; c < 365 * instantCount; c++) {
+for (let c = 0; c < dayCount * instantCount; c++) {
   const line = curves.subarray(c * latitudeCount, (c + 1) * latitudeCount),
     min = Math.min(...line),
     max = Math.max(...line);
@@ -182,5 +190,5 @@ writeFileSync(
   ) + "\n",
 );
 console.log(
-  `${meta.vertexCount} vertices, ${indices.length / 3} triangles; ${compressed.length} compressed bytes for all 365 days`,
+  `${meta.vertexCount} vertices, ${indices.length / 3} triangles; ${compressed.length} compressed bytes for all ${dayCount} days`,
 );

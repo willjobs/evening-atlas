@@ -2,6 +2,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 import { loadAtlas } from "./atlas-data.js";
+import { daysInYear } from "./calendar.js";
 import { SunsetLayer } from "./sunset-layer.js";
 const $ = (id) => document.getElementById(id);
 const bandColors = [
@@ -64,15 +65,16 @@ $("months").innerHTML = [
   .map((m) => `<span>${m}</span>`)
   .join("");
 const base = import.meta.env.BASE_URL;
-// Use the visitor's local calendar day, with February 29 clamped to February 28
-// because the atlas calendar is not a leap year.
+// Use the visitor's local calendar day, clamping February 29 in common years.
 const today = new Date(),
   atlasStartDate = $("date-input").min,
   atlasYear = Number(atlasStartDate.slice(0, 4));
 const initialDate = Date.UTC(
   atlasYear,
   today.getMonth(),
-  today.getMonth() === 1 ? Math.min(today.getDate(), 28) : today.getDate(),
+  today.getMonth() === 1 && daysInYear(atlasYear) === 365
+    ? Math.min(today.getDate(), 28)
+    : today.getDate(),
 );
 let dates = [],
   index = (initialDate - Date.parse(atlasStartDate)) / 86400000,
@@ -315,7 +317,8 @@ loadAtlas(base)
   .then((data) => {
     if (
       data.meta.dates[0] !== atlasStartDate ||
-      data.meta.dates.at(-1) !== $("date-input").max
+      data.meta.dates.at(-1) !== $("date-input").max ||
+      data.meta.dates.length - 1 !== Number($("timeline").max)
     )
       throw Error("Sunset atlas dates do not match the page");
     atlasData = data;
