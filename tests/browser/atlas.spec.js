@@ -4,11 +4,11 @@ test("renders, plays, scrubs instantly, inspects sunsets, and fits mobile", asyn
 }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.clock.setFixedTime(new Date("2026-03-01T12:00:00Z"));
+  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
   await page.goto("/");
   await expect(page.locator("#map")).toHaveAttribute(
     "data-date",
-    "2026-03-01",
+    "2027-03-01",
     { timeout: 30000 },
   );
   await expect(page.locator("[data-hour]")).toHaveCount(0);
@@ -16,23 +16,23 @@ test("renders, plays, scrubs instantly, inspects sunsets, and fits mobile", asyn
   await page
     .getByRole("button", { name: "Play animation", exact: true })
     .click();
-  await expect(page.locator("#date-input")).not.toHaveValue("2026-03-01");
+  await expect(page.locator("#date-input")).not.toHaveValue("2027-03-01");
   await page
     .getByRole("button", { name: "Pause animation", exact: true })
     .click();
   await page.locator("#timeline").fill("1");
   await page.locator("#timeline").fill("2");
-  await expect(page.locator("#map")).toHaveAttribute("data-date", "2026-01-03");
+  await expect(page.locator("#map")).toHaveAttribute("data-date", "2027-01-03");
   await page.waitForTimeout(1000);
-  await expect(page.locator("#map")).toHaveAttribute("data-date", "2026-01-03");
+  await expect(page.locator("#map")).toHaveAttribute("data-date", "2027-01-03");
   await page.getByRole("button", { name: "About this map" }).click();
   await expect(page.locator("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog")).not.toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator("#date-input").fill("2026-06-21");
+  await page.locator("#date-input").fill("2027-06-21");
   await page.locator("#date-input").dispatchEvent("change");
-  await expect(page.locator("#map")).toHaveAttribute("data-date", "2026-06-21");
+  await expect(page.locator("#map")).toHaveAttribute("data-date", "2027-06-21");
   await expect(page.locator("#status")).toBeEmpty();
   expect(
     +(await page.locator("#map").getAttribute("data-band-count")),
@@ -71,11 +71,11 @@ test("iPhone-sized touch controls and map inspection", async ({ browser }) => {
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  await page.clock.setFixedTime(new Date("2026-03-01T12:00:00Z"));
+  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
   await page.goto("/");
   await expect(page.locator("#map")).toHaveAttribute(
     "data-date",
-    "2026-03-01",
+    "2027-03-01",
     { timeout: 30000 },
   );
   for (const selector of ["#play", "#previous", "#next", "#reset"]) {
@@ -91,7 +91,7 @@ test("iPhone-sized touch controls and map inspection", async ({ browser }) => {
       .evaluate((e) => getComputedStyle(e).fontSize),
   ).toBe("16px");
   await page.locator("#next").tap();
-  await expect(page.locator("#map")).toHaveAttribute("data-date", "2026-03-02");
+  await expect(page.locator("#map")).toHaveAttribute("data-date", "2027-03-02");
   const map = await page.locator("#map").boundingBox(),
     legend = await page.locator(".legend").boundingBox();
   expect(legend.y).toBeGreaterThanOrEqual(map.y + map.height);

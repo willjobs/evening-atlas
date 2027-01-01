@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import earcut, { flatten, deviation } from "earcut";
 import * as A from "astronomy-engine";
 import { Temporal } from "@js-temporal/polyfill";
+const year = 2027;
 const regions = JSON.parse(readFileSync(".cache/atlas-zones.geojson")).features;
 const vertices = [],
   indices = [],
@@ -49,7 +50,7 @@ const dates = [],
   instantCount = 9,
   curves = new Float32Array(365 * instantCount * latitudeCount),
   offsets = new Uint8Array(365 * zones.length);
-let day = Temporal.PlainDate.from("2026-01-01");
+let day = Temporal.PlainDate.from(`${year}-01-01`);
 const rad = Math.PI / 180;
 for (let d = 0; d < 365; d++, day = day.add({ days: 1 })) {
   const date = day.toString();
@@ -119,7 +120,7 @@ const meta = {
   schema: 1,
   curveEncoding: "uint16-relative-mercator",
   maxQuantizationError,
-  year: 2026,
+  year,
   dates,
   zones,
   vertexCount: vertices.length / 3,
@@ -149,7 +150,7 @@ const raw = Buffer.concat([
   Buffer.from(offsets.buffer),
 ]);
 const hash = createHash("sha256").update(raw).digest("hex"),
-  data = `sunset-2026-${hash.slice(0, 16)}.bin.gz`,
+  data = `sunset-${year}-${hash.slice(0, 16)}.bin.gz`,
   compressed = gzipSync(raw, { level: 9, mtime: 0 });
 mkdirSync("public/atlas", { recursive: true });
 writeFileSync("public/atlas/" + data, compressed);
@@ -158,7 +159,7 @@ writeFileSync(
   JSON.stringify(
     {
       schema: 1,
-      year: 2026,
+      year,
       data,
       sha256: hash,
       compressedBytes: compressed.length,

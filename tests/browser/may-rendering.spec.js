@@ -5,11 +5,11 @@ test("May regions stay filled and 9 pm sunsets keep the 9+ color during repeated
 }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.clock.setFixedTime(new Date("2026-03-01T12:00:00Z"));
+  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
   await page.goto("/");
   await expect(page.locator("#map")).toHaveAttribute(
     "data-date",
-    "2026-03-01",
+    "2027-03-01",
     { timeout: 30000 },
   );
   await page.evaluate(async () => {
@@ -22,7 +22,7 @@ test("May regions stay filled and 9 pm sunsets keep the 9+ color during repeated
   });
   const cases = [
     [
-      "2026-05-03",
+      "2027-05-03",
       [
         [-80, 35],
         [-83, 32],
@@ -30,7 +30,7 @@ test("May regions stay filled and 9 pm sunsets keep the 9+ color during repeated
       [239, 207, 130],
     ],
     [
-      "2026-05-24",
+      "2027-05-24",
       [
         [-99, 47.481],
         [-97.667, 48.152],
@@ -38,7 +38,7 @@ test("May regions stay filled and 9 pm sunsets keep the 9+ color during repeated
       [255, 240, 173],
     ],
     [
-      "2026-05-25",
+      "2027-05-25",
       [
         [-99, 47.481],
         [-97.667, 48.152],
@@ -46,7 +46,7 @@ test("May regions stay filled and 9 pm sunsets keep the 9+ color during repeated
       [255, 240, 173],
     ],
     [
-      "2026-05-24",
+      "2027-05-24",
       [
         [-99, 47.481],
         [-97.667, 48.152],
@@ -54,7 +54,7 @@ test("May regions stay filled and 9 pm sunsets keep the 9+ color during repeated
       [255, 240, 173],
     ],
     [
-      "2026-05-25",
+      "2027-05-25",
       [
         [-99, 47.481],
         [-97.667, 48.152],
@@ -101,7 +101,7 @@ test("rejects an incompatible atlas before displaying colors", async ({
   await page.route("**/atlas/manifest.json", (route) =>
     route.fulfill({ json: { schema: 0, data: "old.bin.gz" } }),
   );
-  await page.clock.setFixedTime(new Date("2026-03-01T12:00:00Z"));
+  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
   await page.goto("/");
   await expect(page.locator("#status")).toContainText("couldn’t load");
   await expect(page.locator("#map")).not.toHaveAttribute("data-date", /./);

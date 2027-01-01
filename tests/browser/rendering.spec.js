@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { PNG } from "pngjs";
-test("draws the Central time band before presenting March 7–8", async ({
+test("draws the Central time band before presenting March 13–14", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.clock.setFixedTime(new Date("2026-03-01T12:00:00Z"));
+  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
   await page.goto("/");
   await expect(page.locator("#map")).toHaveAttribute(
     "data-date",
-    "2026-03-01",
+    "2027-03-01",
     { timeout: 30000 },
   );
   await page.evaluate(async () => {
@@ -21,9 +21,9 @@ test("draws the Central time band before presenting March 7–8", async ({
       await new Promise((resolve) => map.once("idle", resolve));
   });
   for (const [date, color] of [
-    ["2026-03-07", [156, 113, 131]],
-    ["2026-03-08", [200, 137, 125]],
-    ["2026-03-07", [156, 113, 131]],
+    ["2027-03-13", [200, 137, 125]],
+    ["2027-03-14", [223, 171, 117]],
+    ["2027-03-13", [200, 137, 125]],
   ]) {
     await page.locator("#date-input").fill(date);
     await page.locator("#date-input").dispatchEvent("change");
@@ -36,10 +36,10 @@ test("draws the Central time band before presenting March 7–8", async ({
       );
       const rect = document.querySelector("#map").getBoundingClientRect();
       return [
-        [-88.5, 41.5],
-        [-88.8, 39.7],
-        [-89, 36],
-        [-89, 31],
+        [-92.5, 41.8],
+        [-93, 39.3],
+        [-92.5, 35.5],
+        [-92.5, 31.5],
       ].map((lnglat) => {
         const point = map.project(lnglat);
         return {
