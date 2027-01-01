@@ -10,23 +10,23 @@ import { createServer } from "vite";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { values } = parseArgs({
   options: {
-    output: { type: "string", default: ".cache/evening-atlas-2026.mp4" },
+    output: { type: "string", default: ".cache/evening-atlas-2027.mp4" },
     fps: { type: "string", default: "30" },
     width: { type: "string", default: "1280" },
     height: { type: "string", default: "900" },
-    start: { type: "string", default: "2026-01-01" },
-    end: { type: "string", default: "2026-12-31" },
+    start: { type: "string", default: "2027-01-01" },
+    end: { type: "string", default: "2027-12-31" },
     help: { type: "boolean", default: false },
   },
 });
 if (values.help) {
   console.log(`Usage: npm run record:video -- [options]
-  --output PATH   MP4 destination (default .cache/evening-atlas-2026.mp4)
+  --output PATH   MP4 destination (default .cache/evening-atlas-2027.mp4)
   --fps NUMBER    Frames per second (default 30; 365 days = 12.17 seconds)
   --width NUMBER  Even pixel width, at least 800 (default 1280)
   --height NUMBER Even pixel height, at least 600 (default 900)
-  --start DATE    First day, YYYY-MM-DD within 2026 (default 2026-01-01)
-  --end DATE      Last day, inclusive (default 2026-12-31)
+  --start DATE    First day, YYYY-MM-DD within 2027 (default 2027-01-01)
+  --end DATE      Last day, inclusive (default 2027-12-31)
 
 Requires FFmpeg and Chromium. Set FFMPEG_PATH or CHROMIUM_PATH if needed.
 The output includes the map, legend, date, project name, and attribution.
@@ -47,11 +47,11 @@ if (
 const parseDate = (date) => {
   const time = Date.parse(date + "T00:00:00Z");
   if (
-    !/^2026-\d{2}-\d{2}$/.test(date) ||
+    !/^2027-\d{2}-\d{2}$/.test(date) ||
     !Number.isFinite(time) ||
     new Date(time).toISOString().slice(0, 10) !== date
   )
-    throw Error("Dates must be valid YYYY-MM-DD dates in 2026.");
+    throw Error("Dates must be valid YYYY-MM-DD dates in 2027.");
   return time;
 };
 const start = parseDate(values.start),

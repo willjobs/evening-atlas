@@ -19,7 +19,7 @@ test("fits the U.S. when the map grows before the first resize notification", as
     };
   });
   await page.goto("/");
-  await expect(page.locator("#map")).toHaveAttribute("data-date", /^2026-/, {
+  await expect(page.locator("#map")).toHaveAttribute("data-date", /^2027-/, {
     timeout: 30000,
   });
   const view = () =>

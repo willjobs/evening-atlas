@@ -1,6 +1,6 @@
 # Evening Atlas
 
-An interactive atlas of **local-clock sunset** across the contiguous United States, for every day of 2026. Six fixed bands show **before 5 pm, 5–6 pm, 6–7 pm, 7–8 pm, 8–9 pm, and 9 pm or later**. MapLibre + OpenFreeMap, Astronomy Engine, Temporal, and a GPU sunset layer. No API key or application server required.
+An interactive atlas of **local-clock sunset** across the contiguous United States, for every day of 2027. Six fixed bands show **before 5 pm, 5–6 pm, 6–7 pm, 7–8 pm, 8–9 pm, and 9 pm or later**. MapLibre + OpenFreeMap, Astronomy Engine, Temporal, and a GPU sunset layer. No API key or application server required.
 
 ## Run
 
@@ -15,7 +15,7 @@ Open http://localhost:5173. `npm run build` produces `dist/`; `npm run preview` 
 
 ## Use
 
-Drag the year slider to scrub, choose a date, or step with the arrows. Play advances by calendar day at the selected pace, wraps after December 31, and pauses when the tab is hidden. The initial date uses the visitor's local month and day in the atlas's 2026 calendar; February 29 maps to February 28. The palette remains fixed, from dusk purple for early sunsets through rose, amber and gold to pale sunlight for 9 pm or later.
+Drag the year slider to scrub, choose a date, or step with the arrows. Play advances by calendar day at the selected pace, wraps after December 31, and pauses when the tab is hidden. The initial date uses the visitor's local month and day in the atlas's 2027 calendar; February 29 maps to February 28. The palette remains fixed, from dusk purple for early sunsets through rose, amber and gold to pale sunlight for 9 pm or later.
 
 Tap land for its modeled local sunset to the minute, IANA zone and UTC offset. This uses the tapped coordinates and selected calendar date with the same fixed horizon model as the atlas. Tapping pauses playback; changing dates closes the previous popup.
 
@@ -31,14 +31,14 @@ npx playwright install chromium
 npm run record:video
 ```
 
-The script starts its own local server, captures one frame per day from January 1 through December 31, and writes `.cache/evening-atlas-2026.mp4`. It waits for each date to render, so recording speed does not affect video timing. The default is a 1280 × 900 H.264 MP4 at 30 fps, about 12.17 seconds long. It includes the map, legend, date, branding, and basemap attribution, with playback controls hidden. Internet is needed for the basemap and fonts. The website itself is unchanged.
+The script starts its own local server, captures one frame per day from January 1 through December 31, and writes `.cache/evening-atlas-2027.mp4`. It waits for each date to render, so recording speed does not affect video timing. The default is a 1280 × 900 H.264 MP4 at 30 fps, about 12.17 seconds long. It includes the map, legend, date, branding, and basemap attribution, with playback controls hidden. Internet is needed for the basemap and fonts. The website itself is unchanged.
 
 ```sh
 # A slower, approximately 24-second year
 npm run record:video -- --fps 15 --output .cache/seasons-slow.mp4
 
 # A short preview
-npm run record:video -- --start 2026-01-01 --end 2026-01-03 --output .cache/preview.mp4
+npm run record:video -- --start 2027-01-01 --end 2027-01-03 --output .cache/preview.mp4
 
 npm run record:video -- --help
 ```
@@ -76,11 +76,11 @@ The current mesh has 21,187 vertices and 20,829 triangles. Nine UTC instants per
 
 Curve coordinates are quantized relative to each curve's own range. The maximum recorded longitude quantization error is below 0.0002° (less than 0.05 seconds of solar clock time). Sampling interpolation and the horizon model have their own small errors; numerical tests use a one-minute agreement target against independent sunset searches. Shared time-zone edges retain the source's 0.002° display simplification. The mesh uses float coordinates for drawing; coastal detail is cartographically generalized.
 
-The manifest records bundle size, hash, geometry, model, Node and tzdata versions. Reproduce the exact clock rules with the recorded Node/ICU tzdata version, npm lockfile and pinned Python requirements. The generated set uses Node 24.22.1 and tzdata 2026e.
+The manifest records bundle size, hash, geometry, model, Node and tzdata versions. Reproduce the exact clock rules with the recorded Node/ICU tzdata version, npm lockfile and pinned Python requirements. The generated set uses Node 24.22.3 and tzdata 2026e.
 
 ## Reproduce the reference GeoJSON
 
-The original line frames remain in `public/data/`; filled frames remain in `public/bands/` as numerical/geographic reference artifacts. The frontend does not request them. For a full regeneration from pinned source releases:
+The 2026 line frames in `public/data/` and filled frames in `public/bands/` serve as numerical and geographic reference artifacts. To regenerate these reference frames from pinned source releases and rebuild the current GPU atlas:
 
 ```sh
 npm run prepare:data
@@ -99,7 +99,7 @@ npm test
 CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 ```
 
-Browser checks cover play/pause, rapid scrubbing, exact-time popups, six phone portrait/landscape sizes without scrolling, incompatible atlas responses, and real pixel colors on March 7–8, May 3 and May 24–25. The offline scrub benchmark verifies zero date-file requests and zero source updates, runs animation-frame-paced inputs and an all-365-date burst, reports p95 handler/presentation latency, and checks that the latest date wins. It also tests the manual texture-filtering fallback.
+Browser checks cover play/pause, rapid scrubbing, exact-time popups, six phone portrait/landscape sizes without scrolling, incompatible atlas responses, and real pixel colors on March 13–14, May 3 and May 24–25. The offline scrub benchmark verifies zero date-file requests and zero source updates, runs animation-frame-paced inputs and an all-365-date burst, reports p95 handler/presentation latency, and checks that the latest date wins. It also tests the manual texture-filtering fallback.
 
 Run in Safari's WebKit engine (requires Playwright WebKit and its OS libraries):
 

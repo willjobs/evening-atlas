@@ -65,15 +65,17 @@ $("months").innerHTML = [
   .join("");
 const base = import.meta.env.BASE_URL;
 // Use the visitor's local calendar day, with February 29 clamped to February 28
-// because the atlas's 2026 calendar is not a leap year.
-const today = new Date();
+// because the atlas calendar is not a leap year.
+const today = new Date(),
+  atlasStartDate = $("date-input").min,
+  atlasYear = Number(atlasStartDate.slice(0, 4));
 const initialDate = Date.UTC(
-  2026,
+  atlasYear,
   today.getMonth(),
   today.getMonth() === 1 ? Math.min(today.getDate(), 28) : today.getDate(),
 );
 let dates = [],
-  index = (initialDate - Date.UTC(2026, 0, 1)) / 86400000,
+  index = (initialDate - Date.parse(atlasStartDate)) / 86400000,
   displayed = -1,
   playing = false,
   timer,
@@ -311,6 +313,11 @@ document.addEventListener("visibilitychange", () => {
 });
 loadAtlas(base)
   .then((data) => {
+    if (
+      data.meta.dates[0] !== atlasStartDate ||
+      data.meta.dates.at(-1) !== $("date-input").max
+    )
+      throw Error("Sunset atlas dates do not match the page");
     atlasData = data;
     dates = data.meta.dates;
     initializeAtlas();

@@ -13,8 +13,10 @@ const buffer = raw.buffer.slice(
   ),
   data = decodeAtlas(buffer);
 test("the compact atlas contains all dates and valid static triangles", () => {
-  assert.equal(data.meta.dates[0], "2026-01-01");
-  assert.equal(data.meta.dates.at(-1), "2026-12-31");
+  assert.equal(manifest.year, 2027);
+  assert.equal(data.meta.year, manifest.year);
+  assert.equal(data.meta.dates[0], "2027-01-01");
+  assert.equal(data.meta.dates.at(-1), "2027-12-31");
   assert.equal(data.meta.dates.length, 365);
   assert.ok(manifest.compressedBytes < 1_600_000);
   assert.ok(data.meta.maxQuantizationError < 0.0002);
