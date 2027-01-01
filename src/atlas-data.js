@@ -1,3 +1,5 @@
+import { daysInYear } from "./calendar.js";
+
 export const ATLAS_SCHEMA = 1;
 export const mercatorY = (latitude) =>
   (1 - Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360)) / Math.PI) /
@@ -16,7 +18,9 @@ export function decodeAtlas(buffer) {
   if (
     meta.schema !== ATLAS_SCHEMA ||
     meta.curveEncoding !== "uint16-relative-mercator" ||
-    meta.dates?.length !== 365 ||
+    !Number.isInteger(meta.year) ||
+    !Array.isArray(meta.dates) ||
+    meta.dates.length !== daysInYear(meta.year) ||
     !meta.zones?.length ||
     !Number.isFinite(meta.sampleYMin) ||
     !(meta.sampleYStep > 0) ||
@@ -28,6 +32,7 @@ export function decodeAtlas(buffer) {
     meta.indexCount % 3
   )
     throw Error("Unsupported sunset atlas");
+  const dayCount = meta.dates.length;
   let offset = 8 + Math.ceil(jsonLength / 4) * 4;
   const take = (Type, count) => {
     if (
@@ -41,10 +46,13 @@ export function decodeAtlas(buffer) {
   };
   const vertices = take(Float32Array, meta.vertexCount * 3),
     indices = take(Uint32Array, meta.indexCount),
-    curves = take(Uint16Array, 365 * meta.instantCount * meta.latitudeCount);
+    curves = take(
+      Uint16Array,
+      dayCount * meta.instantCount * meta.latitudeCount,
+    );
   offset = Math.ceil(offset / 4) * 4;
-  const ranges = take(Float32Array, 365 * meta.instantCount * 2),
-    offsets = take(Uint8Array, 365 * meta.zones.length);
+  const ranges = take(Float32Array, dayCount * meta.instantCount * 2),
+    offsets = take(Uint8Array, dayCount * meta.zones.length);
   if (
     offset !== buffer.byteLength ||
     indices.some((i) => i >= meta.vertexCount) ||

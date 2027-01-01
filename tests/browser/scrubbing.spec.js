@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { lastDayIndex, year } from "./calendar.js";
 test("scrubs the entire year offline without fetching days or rebuilding tiles", async ({
   page,
   context,
@@ -9,11 +10,11 @@ test("scrubs the entire year offline without fetching days or rebuilding tiles",
     if (/\/(atlas|bands|data)\//.test(r.url())) requests.push(r.url());
   });
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
+  await page.clock.setFixedTime(new Date(`${year}-03-01T12:00:00Z`));
   await page.goto("/");
   await expect(page.locator("#map")).toHaveAttribute(
     "data-date",
-    "2027-03-01",
+    `${year}-03-01`,
     { timeout: 30000 },
   );
   await expect(page.locator("#map")).toHaveAttribute("data-renderer", "gpu");
@@ -40,6 +41,7 @@ test("scrubs the entire year offline without fetching days or rebuilding tiles",
       };
     }
     const slider = document.querySelector("#timeline");
+    const lastDay = Number(slider.max);
     const durations = [],
       latencies = [];
     const presented = atlas.onPresented;
@@ -50,11 +52,11 @@ test("scrubs the entire year offline without fetching days or rebuilding tiles",
     for (let i = 0; i < 120; i++) {
       await new Promise(requestAnimationFrame);
       const start = performance.now();
-      slider.value = String(Math.round((i * 364) / 119));
+      slider.value = String(Math.round((i * lastDay) / 119));
       slider.dispatchEvent(new Event("input", { bubbles: true }));
       durations.push(performance.now() - start);
     }
-    for (let day = 0; day < 365; day++) {
+    for (let day = 0; day <= lastDay; day++) {
       slider.value = String(day);
       slider.dispatchEvent(new Event("input", { bubbles: true }));
     }
@@ -72,7 +74,7 @@ test("scrubs the entire year offline without fetching days or rebuilding tiles",
     };
   });
   await expect(page.locator(".maplibregl-canvas")).toHaveCount(1);
-  expect(result.date).toBe("2027-12-31");
+  expect(result.date).toBe(`${year}-12-31`);
   expect(result.updates).toBe(0);
   expect(requests.length).toBe(before);
   expect(requests.some((url) => url.includes("/bands/"))).toBe(false);
@@ -81,9 +83,15 @@ test("scrubs the entire year offline without fetching days or rebuilding tiles",
   expect(result.presentationP95).toBeLessThan(100);
   console.log("GPU SCRUB BENCHMARK", JSON.stringify(result));
   await page.locator("#timeline").fill("0");
-  await expect(page.locator("#map")).toHaveAttribute("data-date", "2027-01-01");
-  await page.locator("#timeline").fill("364");
-  await expect(page.locator("#map")).toHaveAttribute("data-date", "2027-12-31");
+  await expect(page.locator("#map")).toHaveAttribute(
+    "data-date",
+    `${year}-01-01`,
+  );
+  await page.locator("#timeline").fill(String(lastDayIndex));
+  await expect(page.locator("#map")).toHaveAttribute(
+    "data-date",
+    `${year}-12-31`,
+  );
   await expect(page.locator("#status")).toBeEmpty();
 });
 
@@ -99,11 +107,11 @@ test("GPU sampling stays correct without floating-point linear texture filtering
     };
   });
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
+  await page.clock.setFixedTime(new Date(`${year}-03-01T12:00:00Z`));
   await page.goto("/");
   await expect(page.locator("#map")).toHaveAttribute(
     "data-date",
-    "2027-03-01",
+    `${year}-03-01`,
     { timeout: 30000 },
   );
   const linear = await page.evaluate(async () => {
@@ -116,9 +124,12 @@ test("GPU sampling stays correct without floating-point linear texture filtering
     return atlas.linearSampling;
   });
   expect(linear).toBe(false);
-  await page.locator("#date-input").fill("2027-05-25");
+  await page.locator("#date-input").fill(`${year}-05-25`);
   await page.locator("#date-input").dispatchEvent("change");
-  await expect(page.locator("#map")).toHaveAttribute("data-date", "2027-05-25");
+  await expect(page.locator("#map")).toHaveAttribute(
+    "data-date",
+    `${year}-05-25`,
+  );
   const point = await page.evaluate(async () => {
     const { map } = await import(
       document.querySelector('script[src*="/src/main.js"]').src

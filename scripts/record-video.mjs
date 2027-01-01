@@ -1,32 +1,39 @@
 import { parseArgs } from "node:util";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
+import { daysInYear } from "../src/calendar.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const { year } = JSON.parse(
+  readFileSync(resolve(root, "public/atlas/manifest.json")),
+);
+const firstDate = `${year}-01-01`,
+  lastDate = `${year}-12-31`;
+const defaultOutput = `.cache/evening-atlas-${year}.mp4`;
 const { values } = parseArgs({
   options: {
-    output: { type: "string", default: ".cache/evening-atlas-2027.mp4" },
+    output: { type: "string", default: defaultOutput },
     fps: { type: "string", default: "30" },
     width: { type: "string", default: "1280" },
     height: { type: "string", default: "900" },
-    start: { type: "string", default: "2027-01-01" },
-    end: { type: "string", default: "2027-12-31" },
+    start: { type: "string", default: firstDate },
+    end: { type: "string", default: lastDate },
     help: { type: "boolean", default: false },
   },
 });
 if (values.help) {
   console.log(`Usage: npm run record:video -- [options]
-  --output PATH   MP4 destination (default .cache/evening-atlas-2027.mp4)
-  --fps NUMBER    Frames per second (default 30; 365 days = 12.17 seconds)
+  --output PATH   MP4 destination (default ${defaultOutput})
+  --fps NUMBER    Frames per second (default 30; ${daysInYear(year)} days = ${(daysInYear(year) / 30).toFixed(2)} seconds)
   --width NUMBER  Even pixel width, at least 800 (default 1280)
   --height NUMBER Even pixel height, at least 600 (default 900)
-  --start DATE    First day, YYYY-MM-DD within 2027 (default 2027-01-01)
-  --end DATE      Last day, inclusive (default 2027-12-31)
+  --start DATE    First day, YYYY-MM-DD within ${year} (default ${firstDate})
+  --end DATE      Last day, inclusive (default ${lastDate})
 
 Requires FFmpeg and Chromium. Set FFMPEG_PATH or CHROMIUM_PATH if needed.
 The output includes the map, legend, date, project name, and attribution.
@@ -47,11 +54,12 @@ if (
 const parseDate = (date) => {
   const time = Date.parse(date + "T00:00:00Z");
   if (
-    !/^2027-\d{2}-\d{2}$/.test(date) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !date.startsWith(`${year}-`) ||
     !Number.isFinite(time) ||
     new Date(time).toISOString().slice(0, 10) !== date
   )
-    throw Error("Dates must be valid YYYY-MM-DD dates in 2027.");
+    throw Error(`Dates must be valid YYYY-MM-DD dates in ${year}.`);
   return time;
 };
 const start = parseDate(values.start),

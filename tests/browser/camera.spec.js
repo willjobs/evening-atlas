@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { year } from "./calendar.js";
 
 test("fits the U.S. when the map grows before the first resize notification", async ({
   page,
@@ -19,9 +20,13 @@ test("fits the U.S. when the map grows before the first resize notification", as
     };
   });
   await page.goto("/");
-  await expect(page.locator("#map")).toHaveAttribute("data-date", /^2027-/, {
-    timeout: 30000,
-  });
+  await expect(page.locator("#map")).toHaveAttribute(
+    "data-date",
+    new RegExp(`^${year}-`),
+    {
+      timeout: 30000,
+    },
+  );
   const view = () =>
     page.evaluate(async () => {
       const { map } = await import(
