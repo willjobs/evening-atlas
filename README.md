@@ -83,7 +83,7 @@ The manifest records bundle size, hash, geometry, model, Node and tzdata version
 
 The **Refresh annual sunset atlas** workflow runs January 1 at 08:17 UTC. It regenerates the live bundle, updates the date picker and daylight saving text, and runs the numerical tests and production build before opening a PR. Merging that PR triggers the GitHub Pages workflow.
 
-In **Actions → Refresh annual sunset atlas → Run workflow**, enter a year to validate an upcoming rollover. Leave **Open a PR** unchecked for a dry run. To allow the workflow to open PRs, enable **Allow GitHub Actions to create and approve pull requests** in **Settings → Actions → General → Workflow permissions**. GitHub can disable scheduled workflows in public repositories after 60 days without repository activity. Re-enable the workflow in Actions and use a manual run if the scheduled rollover was missed.
+In **Actions → Refresh annual sunset atlas → Run workflow**, enter a year to validate an upcoming rollover. Leave **Open a PR** unchecked for a dry run. To allow the workflow to open PRs, enable **Allow GitHub Actions to create and approve pull requests** in **Settings → Actions → General → Workflow permissions**. The workflow also runs a keepalive on the first of every month. It uses the GitHub API to renew the schedule before GitHub’s 60-day inactivity cutoff for public repositories. If the workflow is disabled, re-enable it in Actions and use a manual run to catch up on a missed rollover.
 
 After installing the dependencies above, run the same refresh locally with `npm run refresh:atlas -- 2028`. Omit the year to use the current UTC year. A refresh for the published year skips regeneration.
 

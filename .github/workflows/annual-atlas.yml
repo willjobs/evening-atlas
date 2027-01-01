@@ -3,6 +3,7 @@ name: Refresh annual sunset atlas
 on:
   schedule:
     - cron: "17 8 1 1 *"
+    - cron: "17 8 1 2-12 *"
   workflow_dispatch:
     inputs:
       year:
@@ -13,15 +14,29 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: annual-atlas-refresh
 
 jobs:
+  keepalive:
+    if: github.event_name == 'schedule'
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Renew the scheduled workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/annual-atlas.yml/enable"
+
   refresh:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 8 1 1 *'
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
